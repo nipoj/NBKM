@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NBK Admin | Sign In</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        rose: { 50: '#fff1f2', 100: '#ffe4e6', 500: '#f43f5e', 600: '#e11d48', 900: '#881337' }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Outfit', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=Outfit:wght@400;600;700;800&display=swap');
+        
+        body { font-family: 'Inter', sans-serif; }
+        h1, h2, h3, h4, .font-display { font-family: 'Outfit', sans-serif; }
+        
+        .hero-bg {
+            background: radial-gradient(circle at top right, #475569, #0f172a);
+        }
+        
+        .glass-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+        }
+    </style>
+</head>
+<body class="hero-bg min-h-screen flex items-center justify-center p-4 relative overflow-hidden">
+
+    <div class="absolute top-0 left-0 w-full h-full overflow-hidden pointer-events-none">
+        <div class="absolute top-1/4 left-1/4 w-96 h-96 bg-rose-500/20 rounded-full blur-[100px] animate-pulse"></div>
+        <div class="absolute bottom-1/4 right-1/4 w-96 h-96 bg-blue-500/20 rounded-full blur-[100px]" style="animation-delay: 1s;"></div>
+    </div>
+
+    <div class="relative z-10 w-full max-w-md glass-card p-10 rounded-[2.5rem] shadow-2xl transition-all duration-500 transform hover:scale-[1.01]">
+        <div class="text-center mb-8">
+            <div class="w-16 h-16 bg-gradient-to-br from-rose-500 to-pink-600 shadow-lg shadow-rose-500/30 text-white rounded-2xl flex items-center justify-center mx-auto mb-6 transform rotate-3">
+                <i class="fas fa-baby text-3xl"></i>
+            </div>
+            <h2 class="text-3xl font-display font-bold text-slate-900 mb-2" id="auth-title">Welcome Back</h2>
+            <p class="text-slate-500 font-medium" id="auth-subtitle">Sign in to manage the NBK Ministry website.</p>
+        </div>
+
+        <form id="auth-form" class="space-y-5">
+            <div>
+                <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2 ml-1">Email Address</label>
+                <div class="relative">
+                    <span class="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"><i class="fas fa-envelope"></i></span>
+                    <input type="email" id="email" class="w-full pl-11 pr-4 py-4 bg-slate-50 border border-slate-200 rounded-2xl focus:ring-2 focus:ring-rose-500 focus:border-transparent outline-none transition font-medium text-slate-800 placeholder-slate-400" placeholder="admin@nbkministry.org" required>
+                </div>
+            </div>
+            
+            <div>
+                <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2 ml-1">Password</label>
+                <div class="relative">
+                    <span class="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"><i class="fas fa-lock"></i></span>
+                    <input type="password" id="password" class="w-full pl-11 pr-4 py-4 bg-slate-50 border border-slate-200 rounded-2xl focus:ring-2 focus:ring-rose-500 focus:border-transparent outline-none transition font-medium text-slate-800 placeholder-slate-400" placeholder="••••••••" required>
+                </div>
+            </div>
+            
+            <button type="submit" id="auth-btn" class="w-full bg-gradient-to-r from-rose-500 to-pink-600 text-white font-bold py-4 rounded-2xl transition-all shadow-lg shadow-rose-500/30 hover:shadow-rose-500/50 hover:-translate-y-1 active:scale-95 flex items-center justify-center group">
+                <span>Sign In Securely</span>
+                <i class="fas fa-arrow-right ml-2 group-hover:translate-x-1 transition-transform"></i>
+            </button>
+
+            <div id="auth-error" class="hidden p-4 rounded-2xl bg-red-50 border border-red-100 flex items-start space-x-3">
+                <i class="fas fa-exclamation-circle text-red-500 mt-0.5"></i>
+                <p class="text-sm text-red-600 font-medium" id="error-text"></p>
+            </div>
+            
+            <div id="auth-success" class="hidden p-4 rounded-2xl bg-emerald-50 border border-emerald-100 flex items-start space-x-3">
+                <i class="fas fa-check-circle text-emerald-500 mt-0.5"></i>
+                <p class="text-sm text-emerald-600 font-medium" id="success-text"></p>
+            </div>
+        </form>
+
+        <div class="mt-8 text-center pt-6 border-t border-slate-100">
+            <p class="text-slate-500 text-sm">
+                <span id="toggle-text">Need to register a new admin?</span> 
+                <button id="toggle-btn" type="button" class="text-rose-600 font-bold hover:text-rose-700 transition ml-1">
+                    Create Account
+                </button>
+            </p>
+        </div>
+    </div>
+
+    <script>
+        // --- Supabase Configuration ---
+        const SUPABASE_URL = 'https://ctjdmmqwadmqucpqzzyw.supabase.co';
+        const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImN0amRtbXF3YWRtcXVjcHF6enl3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3Njc2NDA5NTksImV4cCI6MjA4MzIxNjk1OX0.imadX179H-Ppu_srlhFErCFYLcXwiS9YyA0meXFwLrE';
+
+        // Use 'supabaseClient' to match the Admin page convention and avoid conflicts
+        const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+            auth: { persistSession: true, autoRefreshToken: true }
+        });
+
+        let isLoginMode = true;
+
+        // --- Event Listeners ---
+        window.addEventListener('load', async () => {
+            // Check session
+            const { data: { session } } = await supabaseClient.auth.getSession();
+            if (session) {
+                window.location.href = 'admin.html';
+            }
+            
+            document.getElementById('toggle-btn').addEventListener('click', toggleAuthMode);
+        });
+
+        document.getElementById('auth-form').addEventListener('submit', handleAuth);
+
+        // --- Logic ---
+        function toggleAuthMode() {
+            isLoginMode = !isLoginMode;
+            const title = document.getElementById('auth-title');
+            const subtitle = document.getElementById('auth-subtitle');
+            const btnSpan = document.querySelector('#auth-btn span');
+            const toggleText = document.getElementById('toggle-text');
+            const toggleBtn = document.getElementById('toggle-btn');
+            
+            document.getElementById('auth-error').classList.add('hidden');
+            document.getElementById('auth-success').classList.add('hidden');
+
+            if (isLoginMode) {
+                title.textContent = "Welcome Back";
+                subtitle.textContent = "Sign in to manage the NBK Ministry website.";
+                btnSpan.textContent = "Sign In Securely";
+                toggleText.textContent = "Need to register a new admin?";
+                toggleBtn.textContent = "Create Account";
+            } else {
+                title.textContent = "Create Account";
+                subtitle.textContent = "Register a new administrator access key.";
+                btnSpan.textContent = "Create Account";
+                toggleText.textContent = "Already have an account?";
+                toggleBtn.textContent = "Sign In";
+            }
+        }
+
+        async function handleAuth(e) {
+            e.preventDefault();
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            const errorDiv = document.getElementById('auth-error');
+            const successDiv = document.getElementById('auth-success');
+            const errorText = document.getElementById('error-text');
+            const successText = document.getElementById('success-text');
+            
+            errorDiv.classList.add('hidden');
+            successDiv.classList.add('hidden');
+            
+            const btn = document.getElementById('auth-btn');
+            const btnSpan = btn.querySelector('span');
+            const originalText = btnSpan.textContent;
+            
+            btnSpan.textContent = 'Processing...';
+            btn.disabled = true;
+            btn.classList.add('opacity-75', 'cursor-not-allowed');
+
+            try {
+                if (isLoginMode) {
+                    // LOGIN
+                    const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+                    if (error) throw error;
+                    window.location.href = 'admin.html';
+                } else {
+                    // SIGN UP
+                    const { data, error } = await supabaseClient.auth.signUp({ email, password });
+                    if (error) throw error;
+                    // Redirect immediately after sign up
+                    window.location.href = 'admin.html';
+                }
+            } catch (error) {
+                errorText.textContent = error.message;
+                errorDiv.classList.remove('hidden');
+            } finally {
+                btnSpan.textContent = originalText;
+                btn.disabled = false;
+                btn.classList.remove('opacity-75', 'cursor-not-allowed');
+            }
+        }
+    </script>
+</body>
+</html>

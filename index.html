@@ -8,6 +8,8 @@
     <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/typography@0.5.10/index.min.js"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    
     <script>
         tailwind.config = {
             theme: {
@@ -31,15 +33,9 @@
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=Outfit:wght@400;600;700;800&display=swap');
         
-        body {
-            font-family: 'Inter', sans-serif;
-            overflow-x: hidden;
-        }
-        h1, h2, h3, h4, .font-display {
-            font-family: 'Outfit', sans-serif;
-        }
+        body { font-family: 'Inter', sans-serif; overflow-x: hidden; }
+        h1, h2, h3, h4, .font-display { font-family: 'Outfit', sans-serif; }
         
-        /* Smooth Gradient Backgrounds (No Images) */
         .hero-bg {
             background: radial-gradient(circle at top right, #475569, #0f172a);
             background-size: cover;
@@ -52,17 +48,13 @@
             background-position: center;
         }
 
-        .floating {
-            animation: floating 3s ease-in-out infinite;
-        }
+        .floating { animation: floating 3s ease-in-out infinite; }
         @keyframes floating {
             0%, 100% { transform: translateY(0px); }
             50% { transform: translateY(-10px); }
         }
         
-        .pulse-ring {
-            animation: pulse-ring 2s infinite;
-        }
+        .pulse-ring { animation: pulse-ring 2s infinite; }
         @keyframes pulse-ring {
             0% { box-shadow: 0 0 0 0 rgba(225, 29, 72, 0.4); }
             70% { box-shadow: 0 0 0 10px rgba(225, 29, 72, 0); }
@@ -112,23 +104,16 @@
             border-radius: 999px;
         }
 
-        /* Placeholder Pattern */
-        .img-placeholder {
-            background-color: #e2e8f0;
-            background-image: url("data:image/svg+xml,%3Csvg width='40' height='40' viewBox='0 0 40 40' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%23cbd5e1' fill-opacity='0.4' fill-rule='evenodd'%3E%3Cpath d='M0 40L40 0H20L0 20M40 40V20L20 40'/%3E%3C/g%3E%3C/svg%3E");
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: #94a3b8;
-            font-weight: 600;
-            text-transform: uppercase;
-            letter-spacing: 0.05em;
+        /* Background Image Utility */
+        .bg-cover-image {
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
         }
     </style>
 </head>
 <body class="bg-slate-50 text-slate-800">
 
-    <!-- Navigation -->
     <nav class="fixed w-full z-50 bg-white/90 backdrop-blur-md shadow-sm transition-all duration-300" id="navbar">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="flex justify-between h-20 items-center">
@@ -139,7 +124,6 @@
                     <span class="text-xl font-display font-bold text-rose-600 tracking-tight" data-i18n="nav_brand">NBK Ministry</span>
                 </div>
                 
-                <!-- Desktop Menu -->
                 <div class="hidden md:flex items-center space-x-8">
                     <a href="#about" class="text-slate-600 hover:text-rose-500 font-medium transition relative group">
                         <span data-i18n="nav_about">About Us</span>
@@ -158,7 +142,6 @@
                         <span class="absolute -bottom-1 left-0 w-0 h-0.5 bg-rose-500 transition-all group-hover:w-full"></span>
                     </a>
                     
-                    <!-- Language Switcher -->
                     <div class="flex items-center bg-slate-100 rounded-full p-1 border border-slate-200">
                         <button onclick="setLanguage('en')" class="lang-btn px-3 py-1 rounded-full text-xs font-bold transition-all" id="btn-en">EN</button>
                         <button onclick="setLanguage('es')" class="lang-btn px-3 py-1 rounded-full text-xs font-bold transition-all text-slate-500 hover:text-rose-500" id="btn-es">ES</button>
@@ -167,20 +150,16 @@
                     <a href="#donate" class="bg-gradient-to-r from-rose-500 to-pink-600 text-white px-6 py-2.5 rounded-full font-semibold hover:shadow-xl hover:shadow-rose-200 transition-all transform hover:-translate-y-0.5 active:scale-95" data-i18n="nav_donate">Donate Now</a>
                 </div>
 
-                <!-- Mobile Toggle -->
                 <div class="md:hidden flex items-center space-x-4">
-                     <!-- Mobile Lang Switcher -->
                      <button onclick="toggleLanguage()" class="text-slate-600 font-bold text-sm bg-slate-100 px-2 py-1 rounded-lg">
                         <span id="mobile-lang-display">ES</span>
                     </button>
-                    
                     <button id="mobile-menu-btn" class="text-slate-600 focus:outline-none p-2">
                         <i class="fas fa-bars text-2xl"></i>
                     </button>
                 </div>
             </div>
         </div>
-        <!-- Mobile Menu -->
         <div id="mobile-menu" class="hidden md:hidden bg-white/95 backdrop-blur-xl border-t px-4 py-6 space-y-4 shadow-lg absolute w-full">
             <a href="#about" class="block text-slate-600 font-medium hover:text-rose-500 transition text-lg" data-i18n="nav_about">About Us</a>
             <a href="#who-we-are" class="block text-slate-600 font-medium hover:text-rose-500 transition text-lg" data-i18n="nav_who">Who We Are</a>
@@ -190,9 +169,7 @@
         </div>
     </nav>
 
-    <!-- Hero Section -->
     <header class="relative min-h-screen flex items-center justify-center hero-bg pt-20 overflow-hidden">
-        <!-- Animated Background Elements -->
         <div class="absolute inset-0 overflow-hidden pointer-events-none">
             <div class="absolute top-1/4 left-1/4 w-96 h-96 bg-rose-500/10 rounded-full blur-[100px] animate-pulse"></div>
             <div class="absolute bottom-1/4 right-1/4 w-96 h-96 bg-blue-500/10 rounded-full blur-[100px] animate-pulse" style="animation-delay: 1s;"></div>
@@ -224,7 +201,6 @@
             </div>
         </div>
         
-        <!-- Scroll Indicator -->
         <a href="#about" class="absolute bottom-10 left-1/2 transform -translate-x-1/2 cursor-pointer group transition-opacity hover:opacity-80">
             <div class="text-white/80 text-center">
                 <span class="block mb-3 text-sm font-medium tracking-wide uppercase" data-i18n="scroll_text">Scroll to explore</span>
@@ -235,9 +211,7 @@
         </a>
     </header>
 
-    <!-- Mission, Vision, Values -->
     <section id="about" class="py-24 bg-slate-50 relative">
-        <!-- Decorative blobs -->
         <div class="absolute top-0 right-0 w-64 h-64 bg-rose-100/40 rounded-full blur-3xl -translate-y-1/2"></div>
         <div class="absolute bottom-0 left-0 w-64 h-64 bg-blue-100/40 rounded-full blur-3xl translate-y-1/2"></div>
 
@@ -249,7 +223,6 @@
             </div>
             
             <div class="grid md:grid-cols-3 gap-8">
-                <!-- Card 1 -->
                 <div class="stats-card p-8 rounded-3xl group">
                     <div class="w-14 h-14 bg-rose-100 text-rose-500 rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform duration-300">
                         <i class="fas fa-eye text-2xl"></i>
@@ -269,7 +242,6 @@
                     </div>
                 </div>
                 
-                <!-- Card 2 -->
                 <div class="stats-card p-8 rounded-3xl group relative z-10 md:-translate-y-4 shadow-xl border-rose-100/50">
                     <div class="w-14 h-14 bg-blue-100 text-blue-500 rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform duration-300">
                         <i class="fas fa-bullseye text-2xl"></i>
@@ -289,7 +261,6 @@
                     </div>
                 </div>
 
-                <!-- Card 3 -->
                 <div class="stats-card p-8 rounded-3xl group">
                     <div class="w-14 h-14 bg-emerald-100 text-emerald-500 rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform duration-300">
                         <i class="fas fa-heart text-2xl"></i>
@@ -312,11 +283,9 @@
         </div>
     </section>
 
-    <!-- NEW SECTION: Who We Are -->
     <section id="who-we-are" class="py-24 bg-white relative overflow-hidden">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="flex flex-col lg:flex-row items-center gap-16">
-                <!-- Content Side -->
                 <div class="lg:w-1/2">
                     <span class="text-rose-500 font-bold tracking-wider uppercase text-sm mb-2 block" data-i18n="who_subtitle">Leadership</span>
                     <h2 class="text-4xl md:text-5xl font-display font-bold mb-6 text-slate-900" data-i18n="who_title">Who We Are</h2>
@@ -340,28 +309,23 @@
                     </div>
                 </div>
                 
-                <!-- Founder Card Side -->
                 <div class="lg:w-1/2 w-full">
                     <div class="relative bg-slate-50 rounded-[2.5rem] p-8 md:p-12 border border-slate-100 shadow-xl">
                         <div class="absolute -top-6 -right-6 w-24 h-24 bg-rose-100 rounded-full flex items-center justify-center text-rose-500 text-4xl shadow-lg">
                             <i class="fas fa-quote-right"></i>
                         </div>
-                        
                         <div class="flex flex-col md:flex-row items-center md:items-start gap-6 mb-6">
-                            <!-- Founder Image Placeholder -->
-                            <div class="w-24 h-24 rounded-full img-placeholder flex-shrink-0 border-4 border-white shadow-md">
-                                <i class="fas fa-user text-2xl text-slate-300"></i>
+                            <div class="w-24 h-24 rounded-full flex-shrink-0 border-4 border-white shadow-md bg-cover-image bg-gray-200" 
+                                 data-i18n-image="founder_image">
                             </div>
                             <div class="text-center md:text-left">
                                 <h3 class="text-2xl font-bold text-slate-900" data-i18n="founder_name">Emmanuel Montero</h3>
                                 <p class="text-rose-500 font-medium" data-i18n="founder_role">Founder & Executive Director</p>
                             </div>
                         </div>
-                        
                         <blockquote class="text-slate-600 text-lg italic leading-relaxed mb-6" data-i18n="founder_quote">
                             "I started this ministry because I believe that no parent should have to choose between feeding themselves and feeding their baby. Every child brings hope, and it is our duty to nurture that hope."
                         </blockquote>
-                        
                         <div class="w-full h-1 bg-gradient-to-r from-rose-200 to-transparent rounded-full"></div>
                     </div>
                 </div>
@@ -369,7 +333,6 @@
         </div>
     </section>
 
-    <!-- Impact Gallery & Statistics -->
     <section id="impact" class="py-24 impact-bg text-white relative">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
             <div class="text-center mb-16">
@@ -378,99 +341,55 @@
                 <p class="mt-6 text-slate-300 max-w-2xl mx-auto text-lg" data-i18n="impact_subtitle">Real stories, real support. We are more than a charity; we are a family supporting new lives every single day.</p>
             </div>
 
-            <!-- Statistics -->
             <div class="grid grid-cols-2 lg:grid-cols-4 gap-6 mb-20">
-                <div class="text-center p-8 bg-white/5 rounded-3xl backdrop-blur-md border border-white/10 hover:bg-white/10 transition duration-300">
-                    <div class="text-4xl md:text-5xl font-bold text-rose-400 mb-2 stat-counter font-display" data-target="1250">0</div>
+                <div class="text-center p-8 bg-white/5 rounded-3xl backdrop-blur-md border border-white/10">
+                    <div class="text-4xl md:text-5xl font-bold text-rose-400 mb-2 stat-counter font-display" data-target="1250" data-i18n="stat_num_diapers">0</div>
                     <div class="text-slate-300 font-medium" data-i18n="stat_diapers">Diaper Kits Delivered</div>
                 </div>
-                <div class="text-center p-8 bg-white/5 rounded-3xl backdrop-blur-md border border-white/10 hover:bg-white/10 transition duration-300">
-                    <div class="text-4xl md:text-5xl font-bold text-rose-400 mb-2 stat-counter font-display" data-target="890">0</div>
+                <div class="text-center p-8 bg-white/5 rounded-3xl backdrop-blur-md border border-white/10">
+                    <div class="text-4xl md:text-5xl font-bold text-rose-400 mb-2 stat-counter font-display" data-target="890" data-i18n="stat_num_formula">0</div>
                     <div class="text-slate-300 font-medium" data-i18n="stat_formula">Formula Packages</div>
                 </div>
-                <div class="text-center p-8 bg-white/5 rounded-3xl backdrop-blur-md border border-white/10 hover:bg-white/10 transition duration-300">
-                    <div class="text-4xl md:text-5xl font-bold text-rose-400 mb-2 stat-counter font-display" data-target="2400">0</div>
+                <div class="text-center p-8 bg-white/5 rounded-3xl backdrop-blur-md border border-white/10">
+                    <div class="text-4xl md:text-5xl font-bold text-rose-400 mb-2 stat-counter font-display" data-target="2400" data-i18n="stat_num_clothes">0</div>
                     <div class="text-slate-300 font-medium" data-i18n="stat_clothes">Baby Clothes Provided</div>
                 </div>
-                <div class="text-center p-8 bg-white/5 rounded-3xl backdrop-blur-md border border-white/10 hover:bg-white/10 transition duration-300">
-                    <div class="text-4xl md:text-5xl font-bold text-rose-400 mb-2 stat-counter font-display" data-target="350">0</div>
+                <div class="text-center p-8 bg-white/5 rounded-3xl backdrop-blur-md border border-white/10">
+                    <div class="text-4xl md:text-5xl font-bold text-rose-400 mb-2 stat-counter font-display" data-target="350" data-i18n="stat_num_families">0</div>
                     <div class="text-slate-300 font-medium" data-i18n="stat_families">Families Educated</div>
                 </div>
             </div>
 
-            <!-- Testimonial Carousel -->
-            <div class="mb-20">
-                <h3 class="text-2xl font-bold text-center mb-10 text-rose-200" data-i18n="stories_title">Stories of Hope</h3>
-                <div class="swiper testimonialSwiper pb-12">
-                    <div class="swiper-wrapper">
-                        <div class="swiper-slide">
-                            <div class="bg-white/10 backdrop-blur-md p-8 md:p-10 rounded-3xl border border-white/10 max-w-3xl mx-auto">
-                                <div class="flex items-center mb-6">
-                                    <div class="w-14 h-14 rounded-full bg-gradient-to-r from-rose-500 to-pink-600 flex items-center justify-center text-white font-bold text-xl mr-5 shadow-lg">SM</div>
-                                    <div>
-                                        <h4 class="font-bold text-xl text-white">Sarah M.</h4>
-                                        <p class="text-rose-200 text-sm" data-i18n="role_mother">Single Mother</p>
-                                    </div>
-                                </div>
-                                <p class="text-slate-100 text-lg italic mb-6 leading-relaxed" data-i18n="testimonial_1">"When I had my daughter, I had no family to support me. NBK Ministry provided not just diapers and formula, but also emotional support that gave me strength. My baby is now thriving because of them."</p>
-                                <div class="flex text-amber-400 text-sm">
-                                    <i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="swiper-slide">
-                            <div class="bg-white/10 backdrop-blur-md p-8 md:p-10 rounded-3xl border border-white/10 max-w-3xl mx-auto">
-                                <div class="flex items-center mb-6">
-                                    <div class="w-14 h-14 rounded-full bg-gradient-to-r from-blue-500 to-cyan-600 flex items-center justify-center text-white font-bold text-xl mr-5 shadow-lg">JR</div>
-                                    <div>
-                                        <h4 class="font-bold text-xl text-white">James R.</h4>
-                                        <p class="text-blue-200 text-sm" data-i18n="role_volunteer">Volunteer</p>
-                                    </div>
-                                </div>
-                                <p class="text-slate-100 text-lg italic mb-6 leading-relaxed" data-i18n="testimonial_2">"Volunteering with NBK has changed my perspective on life. Seeing the immediate impact we have on families is incredibly rewarding. Every donation truly makes a difference."</p>
-                                <div class="flex text-amber-400 text-sm">
-                                    <i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="swiper-pagination !bottom-0"></div>
-                </div>
-            </div>
-
-            <!-- Gallery (Placeholders) -->
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-                <div class="h-72 rounded-3xl overflow-hidden shadow-2xl group relative cursor-pointer img-placeholder">
-                    <span class="text-slate-400 z-10 relative">Image Placeholder</span>
+                <div class="h-72 rounded-3xl overflow-hidden shadow-2xl group relative cursor-pointer bg-slate-700 bg-cover-image" 
+                     data-i18n-image="gallery_1">
                     <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end p-6 z-20">
-                        <p class="text-white font-medium transform translate-y-4 group-hover:translate-y-0 transition duration-300" data-i18n="gallery_1">Baby care package delivery</p>
+                        <p class="text-white font-medium transform translate-y-4 group-hover:translate-y-0 transition duration-300" data-i18n="gallery_1_desc">Baby care package delivery</p>
                     </div>
                 </div>
-                <div class="h-72 rounded-3xl overflow-hidden shadow-2xl group relative cursor-pointer lg:mt-12 img-placeholder">
-                    <span class="text-slate-400 z-10 relative">Image Placeholder</span>
+                <div class="h-72 rounded-3xl overflow-hidden shadow-2xl group relative cursor-pointer lg:mt-12 bg-slate-700 bg-cover-image" 
+                     data-i18n-image="gallery_2">
                     <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end p-6 z-20">
-                        <p class="text-white font-medium transform translate-y-4 group-hover:translate-y-0 transition duration-300" data-i18n="gallery_2">Mother receiving support</p>
+                        <p class="text-white font-medium transform translate-y-4 group-hover:translate-y-0 transition duration-300" data-i18n="gallery_2_desc">Mother receiving support</p>
                     </div>
                 </div>
-                <div class="h-72 rounded-3xl overflow-hidden shadow-2xl group relative cursor-pointer img-placeholder">
-                    <span class="text-slate-400 z-10 relative">Image Placeholder</span>
+                <div class="h-72 rounded-3xl overflow-hidden shadow-2xl group relative cursor-pointer bg-slate-700 bg-cover-image" 
+                     data-i18n-image="gallery_3">
                     <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end p-6 z-20">
-                        <p class="text-white font-medium transform translate-y-4 group-hover:translate-y-0 transition duration-300" data-i18n="gallery_3">Donation sorting center</p>
+                        <p class="text-white font-medium transform translate-y-4 group-hover:translate-y-0 transition duration-300" data-i18n="gallery_3_desc">Donation sorting center</p>
                     </div>
                 </div>
-                <div class="h-72 rounded-3xl overflow-hidden shadow-2xl group relative cursor-pointer lg:mt-12 img-placeholder">
-                    <span class="text-slate-400 z-10 relative">Image Placeholder</span>
+                <div class="h-72 rounded-3xl overflow-hidden shadow-2xl group relative cursor-pointer lg:mt-12 bg-slate-700 bg-cover-image" 
+                     data-i18n-image="gallery_4">
                     <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end p-6 z-20">
-                        <p class="text-white font-medium transform translate-y-4 group-hover:translate-y-0 transition duration-300" data-i18n="gallery_4">Educational toy distribution</p>
+                        <p class="text-white font-medium transform translate-y-4 group-hover:translate-y-0 transition duration-300" data-i18n="gallery_4_desc">Educational toy distribution</p>
                     </div>
                 </div>
             </div>
         </div>
     </section>
 
-    <!-- How You Can Help -->
     <section id="help" class="py-24 bg-white relative overflow-hidden">
-        <!-- Background Elements -->
         <div class="absolute -top-40 -right-40 w-96 h-96 bg-rose-500/5 rounded-full blur-3xl"></div>
         <div class="absolute -bottom-40 -left-40 w-96 h-96 bg-blue-500/5 rounded-full blur-3xl"></div>
         
@@ -482,33 +401,24 @@
                     <p class="text-slate-600 mb-10 text-lg leading-relaxed" data-i18n="help_desc">Whether it's your time, your voice, or your resources, every contribution makes a profound difference in a child's first weeks of life.</p>
                     
                     <div class="space-y-6">
-                        <!-- Option 1 -->
                         <div class="flex items-start space-x-6 p-6 rounded-3xl hover:bg-slate-50 transition-all duration-300 border border-transparent hover:border-slate-100 hover:shadow-lg hover:shadow-slate-100/50 group">
-                            <div class="w-14 h-14 bg-rose-100 text-rose-500 rounded-2xl flex-shrink-0 flex items-center justify-center group-hover:scale-110 transition-transform duration-300 group-hover:bg-rose-500 group-hover:text-white">
+                            <div class="w-14 h-14 bg-rose-100 text-rose-500 rounded-2xl flex-shrink-0 flex items-center justify-center">
                                 <i class="fas fa-box-open text-xl"></i>
                             </div>
                             <div>
                                 <h4 class="font-bold text-xl mb-2 text-slate-800" data-i18n="option_1_title">Donate Supplies</h4>
-                                <p class="text-slate-600 leading-relaxed mb-3" data-i18n="option_1_desc">Unused diapers, formula, baby clothes, and hygiene wipes are always needed. Drop off at our centers or schedule a pickup.</p>
-                                <a href="#" class="inline-flex items-center text-rose-600 font-bold text-sm hover:text-rose-700">
-                                    <span data-i18n="option_1_link">See our supply list</span>
-                                    <i class="fas fa-arrow-right ml-2 group-hover:translate-x-1 transition-transform"></i>
-                                </a>
+                                <p class="text-slate-600 leading-relaxed mb-3" data-i18n="option_1_desc">Unused diapers, formula, baby clothes, and hygiene wipes are always needed.</p>
+                                <a href="#" class="inline-flex items-center text-rose-600 font-bold text-sm hover:text-rose-700" data-i18n="option_1_link">See our supply list</a>
                             </div>
                         </div>
-
-                        <!-- Option 2 -->
                         <div class="flex items-start space-x-6 p-6 rounded-3xl hover:bg-slate-50 transition-all duration-300 border border-transparent hover:border-slate-100 hover:shadow-lg hover:shadow-slate-100/50 group">
-                            <div class="w-14 h-14 bg-blue-100 text-blue-500 rounded-2xl flex-shrink-0 flex items-center justify-center group-hover:scale-110 transition-transform duration-300 group-hover:bg-blue-500 group-hover:text-white">
+                            <div class="w-14 h-14 bg-blue-100 text-blue-500 rounded-2xl flex-shrink-0 flex items-center justify-center">
                                 <i class="fas fa-hands-helping text-xl"></i>
                             </div>
                             <div>
                                 <h4 class="font-bold text-xl mb-2 text-slate-800" data-i18n="option_2_title">Volunteer Your Time</h4>
-                                <p class="text-slate-600 leading-relaxed mb-3" data-i18n="option_2_desc">Help us organize care packages and distribute them to local community centers. We need volunteers for various roles.</p>
-                                <a href="#" class="inline-flex items-center text-blue-600 font-bold text-sm hover:text-blue-700">
-                                    <span data-i18n="option_2_link">View volunteer opportunities</span>
-                                    <i class="fas fa-arrow-right ml-2 group-hover:translate-x-1 transition-transform"></i>
-                                </a>
+                                <p class="text-slate-600 leading-relaxed mb-3" data-i18n="option_2_desc">Help us organize care packages and distribute them to local community centers.</p>
+                                <a href="#" class="inline-flex items-center text-blue-600 font-bold text-sm hover:text-blue-700" data-i18n="option_2_link">View volunteer opportunities</a>
                             </div>
                         </div>
                     </div>
@@ -516,10 +426,8 @@
                 
                 <div class="lg:w-1/2 relative">
                     <div class="absolute -inset-4 bg-gradient-to-r from-rose-200 to-blue-200 rounded-[3rem] blur-xl opacity-50 animate-pulse"></div>
-                    <!-- Image Placeholder -->
-                    <div class="relative rounded-[2.5rem] shadow-2xl overflow-hidden transform transition-transform hover:scale-[1.02] duration-500 bg-slate-200 h-[500px] img-placeholder">
-                        <span class="text-slate-400 text-xl font-bold">Volunteer Image Placeholder</span>
-                        
+                    <div class="relative rounded-[2.5rem] shadow-2xl overflow-hidden transform transition-transform hover:scale-[1.02] duration-500 bg-slate-200 h-[500px] bg-cover-image" 
+                         data-i18n-image="volunteer_image">
                         <div class="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/90 via-black/50 to-transparent p-10 text-white">
                             <h4 class="text-2xl font-bold mb-2" data-i18n="volunteer_card_title">Join Our Community</h4>
                             <p class="text-slate-200" data-i18n="volunteer_card_desc">Over 500 volunteers making a difference every week</p>
@@ -530,27 +438,13 @@
         </div>
     </section>
 
-    <!-- Donation Section -->
     <section id="donate" class="py-24 bg-gradient-to-br from-rose-500 via-pink-600 to-rose-700 overflow-hidden relative">
-        <!-- Animated Background -->
         <div class="absolute top-0 right-0 -translate-y-1/2 translate-x-1/2 w-[40rem] h-[40rem] bg-white/10 rounded-full blur-[100px]"></div>
         <div class="absolute bottom-0 left-0 translate-y-1/2 -translate-x-1/2 w-[40rem] h-[40rem] bg-rose-900/40 rounded-full blur-[100px]"></div>
 
         <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 relative text-center z-10">
             <h2 class="text-4xl md:text-5xl font-display font-bold text-white mb-6" data-i18n="donate_title">Make an Immediate Impact</h2>
             <p class="text-rose-100 text-xl mb-12 max-w-2xl mx-auto" data-i18n="donate_subtitle">Select an amount to help a family today. 100% of your donation goes directly to newborn care supplies.</p>
-            
-            <!-- Donation Progress -->
-            <div class="bg-white/10 backdrop-blur-md rounded-2xl p-6 mb-10 max-w-md mx-auto border border-white/20">
-                <div class="flex justify-between text-white mb-2 text-sm font-medium">
-                    <span data-i18n="monthly_goal">Monthly Goal: $25,000</span>
-                    <span id="donation-progress-percent">0%</span>
-                </div>
-                <div class="h-3 bg-black/20 rounded-full overflow-hidden">
-                    <div id="donation-progress-bar" class="h-full bg-gradient-to-r from-white to-rose-200 rounded-full transition-all duration-1000 shadow-[0_0_10px_rgba(255,255,255,0.5)]" style="width: 0%"></div>
-                </div>
-                <p class="text-white/80 text-sm mt-3"><span id="donation-raised" class="font-bold text-white">$0</span> <span data-i18n="raised_so_far">raised so far</span></p>
-            </div>
             
             <div class="bg-white p-8 md:p-12 rounded-[2.5rem] shadow-2xl">
                 <h3 class="text-2xl font-bold text-slate-800 mb-6" data-i18n="select_amount">Select Your Donation Amount</h3>
@@ -564,26 +458,19 @@
                 <form id="donation-form" class="space-y-4">
                     <div class="relative">
                         <span class="absolute left-6 top-1/2 -translate-y-1/2 text-slate-400 font-bold text-lg">$</span>
-                        <input type="number" id="custom-amount" placeholder="Enter custom amount" class="w-full pl-12 pr-6 py-5 bg-slate-50 border border-slate-200 rounded-2xl focus:outline-none focus:ring-2 focus:ring-rose-500 focus:border-transparent transition text-lg font-bold text-slate-700 placeholder-slate-400" value="100">
+                        <input type="number" id="custom-amount" class="w-full pl-12 pr-6 py-5 bg-slate-50 border border-slate-200 rounded-2xl focus:outline-none focus:ring-2 focus:ring-rose-500 focus:border-transparent transition text-lg font-bold text-slate-700 placeholder-slate-400" value="100">
                     </div>
                     <div class="flex flex-col md:flex-row items-center gap-4">
                         <button type="submit" class="w-full md:flex-1 py-5 bg-gradient-to-r from-rose-500 to-pink-600 text-white rounded-2xl font-bold text-lg hover:shadow-xl hover:shadow-rose-300 transition-all flex items-center justify-center space-x-2 group">
                             <span data-i18n="btn_complete">Complete Donation</span>
                             <i class="fas fa-heart group-hover:scale-110 transition-transform ml-2"></i>
                         </button>
-                        <button type="button" id="monthly-donation" class="w-full md:w-auto px-8 py-5 border-2 border-rose-500 text-rose-500 rounded-2xl font-bold hover:bg-rose-50 transition flex items-center justify-center">
-                            <i class="fas fa-redo mr-2"></i> <span data-i18n="btn_monthly">Monthly</span>
-                        </button>
                     </div>
                 </form>
-                <p class="mt-6 text-slate-400 text-sm flex items-center justify-center">
-                    <i class="fas fa-lock mr-2 text-rose-500"></i> <span data-i18n="secure_msg">Secure & encrypted transaction • 100% goes to babies in need</span>
-                </p>
             </div>
         </div>
     </section>
 
-    <!-- Footer -->
     <footer class="bg-slate-900 text-slate-300 pt-24 pb-12 border-t border-slate-800">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="grid md:grid-cols-4 gap-12 mb-16">
@@ -597,49 +484,21 @@
                     <p class="text-lg max-w-sm leading-relaxed mb-8 text-slate-400" data-i18n="footer_desc">
                         Dedicated to serving the most vulnerable among us. Every child is a gift that deserves to be cherished and provided for.
                     </p>
-                    <div class="flex space-x-4">
-                        <a href="#" class="w-12 h-12 bg-slate-800 rounded-full flex items-center justify-center hover:bg-rose-500 hover:text-white transition-all transform hover:-translate-y-1"><i class="fab fa-facebook-f text-lg"></i></a>
-                        <a href="#" class="w-12 h-12 bg-slate-800 rounded-full flex items-center justify-center hover:bg-pink-600 hover:text-white transition-all transform hover:-translate-y-1"><i class="fab fa-instagram text-lg"></i></a>
-                        <a href="#" class="w-12 h-12 bg-slate-800 rounded-full flex items-center justify-center hover:bg-blue-400 hover:text-white transition-all transform hover:-translate-y-1"><i class="fab fa-twitter text-lg"></i></a>
-                    </div>
                 </div>
-                
                 <div>
                     <h5 class="text-white font-bold text-lg mb-8" data-i18n="footer_quick_links">Quick Links</h5>
                     <ul class="space-y-4">
-                        <li><a href="#about" class="hover:text-rose-400 transition flex items-center group">
-                            <i class="fas fa-chevron-right text-xs mr-3 text-rose-500 opacity-50 group-hover:opacity-100 transition-opacity"></i>
-                            <span data-i18n="link_about">About Our Mission</span>
-                        </a></li>
-                        <li><a href="#who-we-are" class="hover:text-rose-400 transition flex items-center group">
-                            <i class="fas fa-chevron-right text-xs mr-3 text-rose-500 opacity-50 group-hover:opacity-100 transition-opacity"></i>
-                            <span data-i18n="link_who">Who We Are</span>
-                        </a></li>
-                        <li><a href="#impact" class="hover:text-rose-400 transition flex items-center group">
-                            <i class="fas fa-chevron-right text-xs mr-3 text-rose-500 opacity-50 group-hover:opacity-100 transition-opacity"></i>
-                            <span data-i18n="link_impact">Impact Gallery</span>
-                        </a></li>
-                        <li><a href="#help" class="hover:text-rose-400 transition flex items-center group">
-                            <i class="fas fa-chevron-right text-xs mr-3 text-rose-500 opacity-50 group-hover:opacity-100 transition-opacity"></i>
-                            <span data-i18n="link_volunteer">Volunteer</span>
-                        </a></li>
-                        <li><a href="#donate" class="hover:text-rose-400 transition flex items-center group">
-                            <i class="fas fa-chevron-right text-xs mr-3 text-rose-500 opacity-50 group-hover:opacity-100 transition-opacity"></i>
-                            <span data-i18n="link_donate">Donate Now</span>
-                        </a></li>
+                        <li><a href="#about" class="hover:text-rose-400 transition flex items-center group"><span data-i18n="link_about">About Our Mission</span></a></li>
+                        <li><a href="#who-we-are" class="hover:text-rose-400 transition flex items-center group"><span data-i18n="link_who">Who We Are</span></a></li>
+                        <li><a href="#impact" class="hover:text-rose-400 transition flex items-center group"><span data-i18n="link_impact">Impact Gallery</span></a></li>
                     </ul>
                 </div>
-
                 <div>
                     <h5 class="text-white font-bold text-lg mb-8" data-i18n="footer_contact">Contact Us</h5>
                     <ul class="space-y-4">
                         <li class="flex items-start space-x-3 group">
                             <i class="fas fa-map-marker-alt text-rose-500 mt-1"></i>
-                            <span class="group-hover:text-rose-400 transition text-slate-400">123 Hope Avenue, Grace City, GC 45000</span>
-                        </li>
-                        <li class="flex items-center space-x-3 group">
-                            <i class="fas fa-phone text-rose-500"></i>
-                            <span class="group-hover:text-rose-400 transition text-slate-400">+1 (555) 000-NEWBORN</span>
+                            <span class="group-hover:text-rose-400 transition text-slate-400">123 Hope Avenue, Grace City</span>
                         </li>
                         <li class="flex items-center space-x-3 group">
                             <i class="fas fa-envelope text-rose-500"></i>
@@ -648,14 +507,12 @@
                     </ul>
                 </div>
             </div>
-            
             <div class="pt-8 border-t border-slate-800 text-center text-sm text-slate-500">
                 <p>&copy; 2025 New Born Kids Ministry. <span data-i18n="rights">All Rights Reserved.</span></p>
             </div>
         </div>
     </footer>
 
-    <!-- Success Modal -->
     <div id="success-modal" class="fixed inset-0 z-[100] hidden items-center justify-center bg-black/60 backdrop-blur-sm p-4 transition-opacity duration-300">
         <div class="bg-white rounded-[2.5rem] p-8 max-w-sm w-full text-center shadow-2xl transform scale-90 transition-transform duration-300">
             <div class="w-20 h-20 bg-emerald-100 text-emerald-500 rounded-full flex items-center justify-center mx-auto mb-6 pulse-ring">
@@ -667,208 +524,102 @@
         </div>
     </div>
 
-    <!-- Scroll to Top Button -->
     <button id="scroll-to-top" class="fixed bottom-6 right-6 w-14 h-14 bg-gradient-to-r from-rose-500 to-pink-600 text-white rounded-full shadow-2xl flex items-center justify-center z-40 transform translate-y-20 opacity-0 transition-all duration-300 hover:scale-110 hover:shadow-rose-500/50">
         <i class="fas fa-arrow-up text-lg"></i>
     </button>
 
     <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
     <script>
-        // --- TRANSLATION DATA ---
-        const translations = {
-            en: {
-                nav_brand: "NBK Ministry",
-                nav_about: "About Us",
-                nav_who: "Who We Are",
-                nav_impact: "Our Impact",
-                nav_help: "How to Help",
-                nav_donate: "Donate Now",
-                hero_tag: "Every baby deserves a soft start",
-                hero_title_1: "Supporting",
-                hero_title_2: "with Great Love.",
-                hero_desc: "We provide essential food, hygiene products, and emotional support to parents who lack the resources to care for their newborns. Together, we ensure no child starts life in need.",
-                hero_btn_give: "Start Giving Today",
-                hero_btn_volunteer: "Become a Volunteer",
-                scroll_text: "Scroll to explore",
-                about_title: "Our Core Values",
-                about_subtitle: "Guided by compassion, driven by purpose. We believe in creating lasting change through sustainable support systems.",
-                vision_title: "Our Vision",
-                vision_desc: "A world where every newborn has access to basic necessities, ensuring a healthy and dignified beginning regardless of their family's economic status.",
-                progress_label: "Our Progress",
-                mission_title: "Our Mission",
-                mission_desc: "To empower struggling families by providing critical resources—from diapers and formula to education and hygiene kits—bridging the gap of poverty through kindness.",
-                goal_label: "Goal Completion",
-                values_title: "Our Values",
-                values_desc: "Compassion, integrity, and community drive everything we do. We believe in serving with dignity and treating every family as our own.",
-                trust_label: "Community Trust",
-                // WHO WE ARE SECTION
-                who_subtitle: "Leadership",
-                who_title: "Who We Are",
-                who_desc_1: "NBK Ministry started as a small community initiative and has grown into a lifeline for hundreds of families. Our team is composed of dedicated professionals, passionate volunteers, and generous donors united by a single purpose.",
-                who_desc_2: "We are not just providing supplies; we are building a support network that empowers parents to raise their children with confidence and dignity.",
-                team_members: "Dedicated Team Members",
-                // founder_name: "Founder Name",
-                founder_role: "Founder & Executive Director",
-                founder_quote: "\"I started this ministry because I believe that no parent should have to choose between feeding themselves and feeding their baby. Every child brings hope, and it is our duty to nurture that hope.\"",
-                
-                impact_title: "Transforming Lives, One Baby at a Time",
-                impact_subtitle: "Real stories, real support. We are more than a charity; we are a family supporting new lives every single day.",
-                stat_diapers: "Diaper Kits Delivered",
-                stat_formula: "Formula Packages",
-                stat_clothes: "Baby Clothes Provided",
-                stat_families: "Families Educated",
-                stories_title: "Stories of Hope",
-                role_mother: "Single Mother",
-                role_volunteer: "Volunteer",
-                testimonial_1: "\"When I had my daughter, I had no family to support me. NBK Ministry provided not just diapers and formula, but also emotional support that gave me strength. My baby is now thriving because of them.\"",
-                testimonial_2: "\"Volunteering with NBK has changed my perspective on life. Seeing the immediate impact we have on families is incredibly rewarding. Every donation truly makes a difference.\"",
-                gallery_1: "Baby care package delivery",
-                gallery_2: "Mother receiving support",
-                gallery_3: "Donation sorting center",
-                gallery_4: "Educational toy distribution",
-                help_tag: "Get Involved",
-                help_title: "How You Can Support Us",
-                help_desc: "Whether it's your time, your voice, or your resources, every contribution makes a profound difference in a child's first weeks of life.",
-                option_1_title: "Donate Supplies",
-                option_1_desc: "Unused diapers, formula, baby clothes, and hygiene wipes are always needed. Drop off at our centers or schedule a pickup.",
-                option_1_link: "See our supply list",
-                option_2_title: "Volunteer Your Time",
-                option_2_desc: "Help us organize care packages and distribute them to local community centers. We need volunteers for various roles.",
-                option_2_link: "View volunteer opportunities",
-                volunteer_card_title: "Join Our Volunteer Community",
-                volunteer_card_desc: "Over 500 volunteers making a difference every week",
-                donate_title: "Make an Immediate Impact",
-                donate_subtitle: "Select an amount to help a family today. 100% of your donation goes directly to newborn care supplies.",
-                monthly_goal: "Monthly Goal: $25,000",
-                raised_so_far: "raised so far",
-                select_amount: "Select Your Donation Amount",
-                btn_other: "Other",
-                btn_complete: "Complete Donation",
-                btn_monthly: "Monthly",
-                secure_msg: "Secure & encrypted transaction • 100% goes to babies in need",
-                footer_brand: "NBK Ministry",
-                footer_desc: "Dedicated to serving the most vulnerable among us. Every child is a gift that deserves to be cherished and provided for.",
-                footer_quick_links: "Quick Links",
-                link_about: "About Our Mission",
-                link_who: "Who We Are",
-                link_impact: "Impact Gallery",
-                link_volunteer: "Volunteer",
-                link_donate: "Donate Now",
-                footer_contact: "Contact Us",
-                rights: "All Rights Reserved.",
-                modal_title: "Thank You!",
-                modal_close: "Close"
-            },
-            es: {
-                nav_brand: "Ministerio NBK",
-                nav_about: "Nosotros",
-                nav_who: "Quiénes Somos",
-                nav_impact: "Impacto",
-                nav_help: "Ayudar",
-                nav_donate: "Donar Ahora",
-                hero_tag: "Cada bebé merece un buen comienzo",
-                hero_title_1: "Apoyando",
-                hero_title_2: "con Gran Amor.",
-                hero_desc: "Proporcionamos alimentos, productos de higiene y apoyo emocional a padres que carecen de recursos para cuidar a sus recién nacidos. Juntos, aseguramos que ningún niño comience con necesidad.",
-                hero_btn_give: "Donar Hoy",
-                hero_btn_volunteer: "Ser Voluntario",
-                scroll_text: "Desliza para explorar",
-                about_title: "Nuestros Valores",
-                about_subtitle: "Guiados por la compasión, impulsados por el propósito. Creemos en crear un cambio duradero a través de sistemas de apoyo sostenibles.",
-                vision_title: "Nuestra Visión",
-                vision_desc: "Un mundo donde cada recién nacido tenga acceso a necesidades básicas, asegurando un comienzo saludable y digno sin importar el estatus económico.",
-                progress_label: "Nuestro Progreso",
-                mission_title: "Nuestra Misión",
-                mission_desc: "Empoderar a familias luchadoras proporcionando recursos críticos—desde pañales y fórmula hasta educación—cerrando la brecha de la pobreza con amabilidad.",
-                goal_label: "Meta Completada",
-                values_title: "Valores",
-                values_desc: "La compasión, integridad y comunidad impulsan todo lo que hacemos. Creemos en servir con dignidad y tratar a cada familia como la nuestra.",
-                trust_label: "Confianza de la Comunidad",
-                // WHO WE ARE SECTION
-                who_subtitle: "Liderazgo",
-                who_title: "Quiénes Somos",
-                who_desc_1: "El Ministerio NBK comenzó como una pequeña iniciativa comunitaria y ha crecido hasta convertirse en un salvavidas para cientos de familias. Nuestro equipo está compuesto por profesionales dedicados, voluntarios apasionados y donantes generosos.",
-                who_desc_2: "No solo proporcionamos suministros; estamos construyendo una red de apoyo que empodera a los padres para criar a sus hijos con confianza y dignidad.",
-                team_members: "Miembros del Equipo",
-                // founder_name: "Nombre del Fundador",
-                founder_role: "Fundador y Director Ejecutivo",
-                founder_quote: "\"Comencé este ministerio porque creo que ningún padre debería tener que elegir entre alimentarse a sí mismo y alimentar a su bebé. Cada niño trae esperanza, y es nuestro deber nutrir esa esperanza.\"",
+        // --- Supabase Configuration ---
+        const SUPABASE_URL = 'https://ctjdmmqwadmqucpqzzyw.supabase.co';
+        const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImN0amRtbXF3YWRtcXVjcHF6enl3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3Njc2NDA5NTksImV4cCI6MjA4MzIxNjk1OX0.imadX179H-Ppu_srlhFErCFYLcXwiS9YyA0meXFwLrE';
 
-                impact_title: "Transformando Vidas",
-                impact_subtitle: "Historias reales, apoyo real. Somos más que una caridad; somos una familia apoyando nuevas vidas cada día.",
-                stat_diapers: "Kits de Pañales",
-                stat_formula: "Paquetes de Fórmula",
-                stat_clothes: "Ropa de Bebé",
-                stat_families: "Familias Educadas",
-                stories_title: "Historias de Esperanza",
-                role_mother: "Madre Soltera",
-                role_volunteer: "Voluntario",
-                testimonial_1: "\"Cuando tuve a mi hija, no tenía familia para apoyarme. El Ministerio NBK me dio no solo pañales, sino fuerza emocional. Mi bebé está prosperando gracias a ellos.\"",
-                testimonial_2: "\"Ser voluntario en NBK cambió mi perspectiva. Ver el impacto inmediato en las familias es increíblemente gratificante. Cada donación realmente hace la diferencia.\"",
-                gallery_1: "Entrega de paquete de cuidado",
-                gallery_2: "Madre recibiendo apoyo",
-                gallery_3: "Centro de clasificación",
-                gallery_4: "Distribución de juguetes",
-                help_tag: "Involúcrate",
-                help_title: "Cómo Puedes Ayudar",
-                help_desc: "Ya sea tu tiempo, tu voz o tus recursos, cada contribución hace una profunda diferencia en las primeras semanas de vida de un niño.",
-                option_1_title: "Donar Suministros",
-                option_1_desc: "Pañales, fórmula y ropa siempre son necesarios. Déjalos en nuestros centros o programa una recolección.",
-                option_1_link: "Ver lista de suministros",
-                option_2_title: "Ser Voluntario",
-                option_2_desc: "Ayúdanos a organizar paquetes y distribuirlos. Necesitamos voluntarios para varios roles.",
-                option_2_link: "Ver oportunidades",
-                volunteer_card_title: "Únete a la Comunidad",
-                volunteer_card_desc: "Más de 500 voluntarios haciendo la diferencia",
-                donate_title: "Haz un Impacto Inmediato",
-                donate_subtitle: "Selecciona un monto para ayudar hoy. 100% de tu donación va directamente a suministros.",
-                monthly_goal: "Meta Mensual: $25,000",
-                raised_so_far: "recaudado hasta ahora",
-                select_amount: "Selecciona tu Monto",
-                btn_other: "Otro",
-                btn_complete: "Completar Donación",
-                btn_monthly: "Mensual",
-                secure_msg: "Transacción segura y encriptada",
-                footer_brand: "Ministerio NBK",
-                footer_desc: "Dedicados a servir a los más vulnerables. Cada niño es un regalo que merece ser cuidado y provisto.",
-                footer_quick_links: "Enlaces Rápidos",
-                link_about: "Sobre la Misión",
-                link_who: "Quiénes Somos",
-                link_impact: "Galería de Impacto",
-                link_volunteer: "Voluntariado",
-                link_donate: "Donar Ahora",
-                footer_contact: "Contáctanos",
-                rights: "Todos los Derechos Reservados.",
-                modal_title: "¡Gracias!",
-                modal_close: "Cerrar"
-            }
-        };
+        // Renamed to supabaseClient to avoid conflict with the library's global 'supabase' object
+        const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
         let currentLang = 'en';
+        let siteContent = {}; // Stores the fetched content
 
+        // --- Fetch Content from DB ---
+        async function fetchSiteContent() {
+            try {
+                // Fetch data using the client
+                const { data, error } = await supabaseClient
+                    .from('site_content')
+                    .select('key, value_en, value_es, type');
+                
+                if (error) throw error;
+                
+                // Convert array to object for easier access
+                data.forEach(item => {
+                    siteContent[item.key] = {
+                        en: item.value_en,
+                        es: item.value_es,
+                        type: item.type
+                    };
+                });
+                
+                // Update UI once data is loaded
+                setLanguage(currentLang);
+
+            } catch (err) {
+                console.error("Error fetching content:", err);
+            }
+        }
+
+        // --- Update UI ---
         function setLanguage(lang) {
             currentLang = lang;
             
-            // Update Text
+            // 1. Update Text Content
             document.querySelectorAll('[data-i18n]').forEach(element => {
                 const key = element.getAttribute('data-i18n');
-                if(translations[lang][key]) {
-                    element.textContent = translations[lang][key];
+                if (siteContent[key]) {
+                    // Check if translation exists, otherwise use fallback logic
+                    const text = siteContent[key][lang] || siteContent[key]['en'];
+                    if (text) {
+                        element.textContent = text;
+                        
+                        // SPECIAL HANDLING: Stat Counters
+                        // If this element is a stat counter, we must also update the data-target
+                        // so the animation counts up to the new number from the DB.
+                        if (element.classList.contains('stat-counter')) {
+                            element.setAttribute('data-target', text);
+                        }
+                    }
                 }
             });
 
-            // Update Buttons State
-            document.getElementById('btn-en').classList.toggle('bg-white', lang === 'en');
-            document.getElementById('btn-en').classList.toggle('text-rose-600', lang === 'en');
-            document.getElementById('btn-en').classList.toggle('shadow-sm', lang === 'en');
-            document.getElementById('btn-en').classList.toggle('text-slate-500', lang !== 'en');
+            // 2. Update Image Content (Dynamic Backgrounds)
+            document.querySelectorAll('[data-i18n-image]').forEach(element => {
+                const key = element.getAttribute('data-i18n-image');
+                if (siteContent[key]) {
+                    const imageUrl = siteContent[key][lang] || siteContent[key]['en'];
+                    if (imageUrl) {
+                        element.style.backgroundImage = `url('${imageUrl}')`;
+                    }
+                }
+            });
 
-            document.getElementById('btn-es').classList.toggle('bg-white', lang === 'es');
-            document.getElementById('btn-es').classList.toggle('text-rose-600', lang === 'es');
-            document.getElementById('btn-es').classList.toggle('shadow-sm', lang === 'es');
-            document.getElementById('btn-es').classList.toggle('text-slate-500', lang !== 'es');
+            // 3. Update Language Switcher Buttons
+            const btnEn = document.getElementById('btn-en');
+            const btnEs = document.getElementById('btn-es');
+            
+            const activeClass = ['bg-white', 'text-rose-600', 'shadow-sm'];
+            const inactiveClass = ['text-slate-500'];
 
-            // Mobile display update
+            if (lang === 'en') {
+                btnEn.classList.add(...activeClass);
+                btnEn.classList.remove(...inactiveClass);
+                btnEs.classList.remove(...activeClass);
+                btnEs.classList.add(...inactiveClass);
+            } else {
+                btnEs.classList.add(...activeClass);
+                btnEs.classList.remove(...inactiveClass);
+                btnEn.classList.remove(...activeClass);
+                btnEn.classList.add(...inactiveClass);
+            }
+
             document.getElementById('mobile-lang-display').textContent = lang === 'en' ? 'ES' : 'EN';
         }
 
@@ -876,237 +627,125 @@
             setLanguage(currentLang === 'en' ? 'es' : 'en');
         }
 
-        // Initialize Swiper Carousel
-        const testimonialSwiper = new Swiper('.testimonialSwiper', {
-            slidesPerView: 1,
-            spaceBetween: 30,
-            loop: true,
-            autoplay: {
-                delay: 5000,
-                disableOnInteraction: false,
-            },
-            pagination: {
-                el: '.swiper-pagination',
-                clickable: true,
-            },
+        // --- Initial Load ---
+        window.addEventListener('load', () => {
+            fetchSiteContent(); // Load from DB
+            
+            // Stats Animation
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting && entry.target.classList.contains('stat-counter')) {
+                        // This reads the data-target which we updated in setLanguage
+                        const target = parseInt(entry.target.getAttribute('data-target'));
+                        if (!isNaN(target)) {
+                            animateCounter(entry.target, target, 2000);
+                            observer.unobserve(entry.target);
+                        }
+                    }
+                    if (entry.isIntersecting && entry.target.classList.contains('loading-fill')) {
+                         const width = entry.target.style.width;
+                        entry.target.style.width = '0%';
+                        setTimeout(() => { entry.target.style.width = width; }, 100);
+                        observer.unobserve(entry.target);
+                    }
+                });
+            }, { threshold: 0.1 });
+
+            document.querySelectorAll('.stat-counter').forEach(el => observer.observe(el));
+            document.querySelectorAll('.loading-fill').forEach(el => observer.observe(el));
         });
 
-        // Mobile Menu Toggle
-        const mobileMenuBtn = document.getElementById('mobile-menu-btn');
-        const mobileMenu = document.getElementById('mobile-menu');
-        const navbar = document.getElementById('navbar');
-
-        mobileMenuBtn.addEventListener('click', () => {
-            mobileMenu.classList.toggle('hidden');
-            const icon = mobileMenuBtn.querySelector('i');
-            if (mobileMenu.classList.contains('hidden')) {
-                icon.classList.remove('fa-times');
-                icon.classList.add('fa-bars');
-            } else {
-                icon.classList.remove('fa-bars');
-                icon.classList.add('fa-times');
-            }
-        });
-
-        // Close mobile menu on link click
-        document.querySelectorAll('#mobile-menu a').forEach(link => {
-            link.addEventListener('click', () => {
-                mobileMenu.classList.add('hidden');
-                mobileMenuBtn.querySelector('i').classList.remove('fa-times');
-                mobileMenuBtn.querySelector('i').classList.add('fa-bars');
-            });
-        });
-
-        // Animated Counter Function
-        function animateCounter(element, target, duration = 2000) {
-            const start = 0;
-            const increment = target / (duration / 16); // 60fps
-            let current = start;
+        // --- Helper: Counter Animation ---
+        function animateCounter(element, target, duration) {
+            let start = 0;
+            const increment = target / (duration / 16);
             const timer = setInterval(() => {
-                current += increment;
-                if (current >= target) {
+                start += increment;
+                if (start >= target) {
                     element.textContent = target.toLocaleString();
                     clearInterval(timer);
                 } else {
-                    element.textContent = Math.floor(current).toLocaleString();
+                    element.textContent = Math.floor(start).toLocaleString();
                 }
             }, 16);
         }
 
-        // Initialize animations on scroll
-        const observerOptions = {
-            threshold: 0.1
-        };
-
-        const observer = new IntersectionObserver((entries) => {
-            entries.forEach(entry => {
-                if (entry.isIntersecting) {
-                    if (entry.target.classList.contains('stat-counter')) {
-                        const target = parseInt(entry.target.getAttribute('data-target'));
-                        animateCounter(entry.target, target, 2000);
-                        observer.unobserve(entry.target);
-                    }
-                    if (entry.target.classList.contains('loading-fill')) {
-                        // Reset width to 0 first to force animation
-                        const width = entry.target.style.width;
-                        entry.target.style.width = '0%';
-                        setTimeout(() => {
-                            entry.target.style.width = width;
-                        }, 100);
-                        observer.unobserve(entry.target);
-                    }
-                }
+        // --- Swiper ---
+        if (typeof Swiper !== 'undefined') {
+            const testimonialSwiper = new Swiper('.testimonialSwiper', {
+                slidesPerView: 1,
+                spaceBetween: 30,
+                loop: true,
+                autoplay: { delay: 5000, disableOnInteraction: false },
+                pagination: { el: '.swiper-pagination', clickable: true },
             });
-        }, observerOptions);
+        }
 
-        window.addEventListener('load', () => {
-            // Observe stats and loading bars
-            document.querySelectorAll('.stat-counter').forEach(el => observer.observe(el));
-            document.querySelectorAll('.loading-fill').forEach(el => observer.observe(el));
-            
-            // Animate donation progress
-            setTimeout(() => {
-                const donationProgress = 72; // 72% of goal reached
-                const donationRaised = 18000; // $18,000 raised
-                document.getElementById('donation-progress-bar').style.width = donationProgress + '%';
-                document.getElementById('donation-progress-percent').textContent = donationProgress + '%';
-                
-                let currentRaised = 0;
-                const increment = donationRaised / 100;
-                const donationInterval = setInterval(() => {
-                    currentRaised += increment;
-                    if (currentRaised >= donationRaised) {
-                        document.getElementById('donation-raised').textContent = '$' + donationRaised.toLocaleString();
-                        clearInterval(donationInterval);
-                    } else {
-                        document.getElementById('donation-raised').textContent = '$' + Math.floor(currentRaised).toLocaleString();
-                    }
-                }, 10);
-            }, 500);
-
-            // Initialize default language active state
-            setLanguage('en');
+        // --- Mobile Menu ---
+        const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+        const mobileMenu = document.getElementById('mobile-menu');
+        
+        mobileMenuBtn.addEventListener('click', () => {
+            mobileMenu.classList.toggle('hidden');
+            const icon = mobileMenuBtn.querySelector('i');
+            icon.classList.toggle('fa-bars');
+            icon.classList.toggle('fa-times');
         });
 
-        // Donation Buttons Logic
+        document.querySelectorAll('#mobile-menu a').forEach(link => {
+            link.addEventListener('click', () => {
+                mobileMenu.classList.add('hidden');
+                mobileMenuBtn.querySelector('i').classList.add('fa-bars');
+                mobileMenuBtn.querySelector('i').classList.remove('fa-times');
+            });
+        });
+
+        // --- Donation Logic ---
         const donationBtns = document.querySelectorAll('.donation-btn');
         const customInput = document.getElementById('custom-amount');
-        const donationForm = document.getElementById('donation-form');
         const successModal = document.getElementById('success-modal');
-        const monthlyDonationBtn = document.getElementById('monthly-donation');
-        let isMonthlyDonation = false;
 
         donationBtns.forEach(btn => {
             btn.addEventListener('click', () => {
                 donationBtns.forEach(b => b.classList.remove('active'));
                 btn.classList.add('active');
-                const amount = btn.dataset.amount;
-                if(amount !== 'other') {
-                    customInput.value = amount;
-                } else {
-                    customInput.focus();
-                    customInput.value = '';
-                }
+                if(btn.dataset.amount !== 'other') customInput.value = btn.dataset.amount;
+                else { customInput.value = ''; customInput.focus(); }
             });
         });
 
-        // Monthly donation toggle
-        monthlyDonationBtn.addEventListener('click', () => {
-            isMonthlyDonation = !isMonthlyDonation;
-            const textSpan = monthlyDonationBtn.querySelector('span');
-            const monthlyText = currentLang === 'en' ? 'Monthly' : 'Mensual';
-            
-            if (isMonthlyDonation) {
-                monthlyDonationBtn.classList.add('bg-rose-500', 'text-white', 'border-transparent');
-                monthlyDonationBtn.classList.remove('border-rose-500', 'text-rose-500');
-                textSpan.textContent = monthlyText + (currentLang === 'en' ? ' (Active)' : ' (Activo)');
-            } else {
-                monthlyDonationBtn.classList.remove('bg-rose-500', 'text-white', 'border-transparent');
-                monthlyDonationBtn.classList.add('border-rose-500', 'text-rose-500');
-                textSpan.textContent = monthlyText;
-            }
-        });
-
-        // Form Submission
-        donationForm.addEventListener('submit', (e) => {
+        document.getElementById('donation-form').addEventListener('submit', (e) => {
             e.preventDefault();
             const amount = customInput.value;
-            if(!amount || amount <= 0) {
-                alert("Please enter a valid amount.");
-                return;
-            }
+            if(!amount || amount <= 0) return alert("Please enter a valid amount.");
             
-            const donationMessage = document.getElementById('donation-message');
-            if(currentLang === 'en') {
-                donationMessage.textContent = isMonthlyDonation 
-                    ? `Thank you for your monthly donation of $${amount}! Your recurring support ensures continuous help.` 
-                    : `Thank you for your generous donation of $${amount}! Your contribution will directly help provide essential supplies.`;
-            } else {
-                donationMessage.textContent = isMonthlyDonation 
-                    ? `¡Gracias por tu donación mensual de $${amount}! Tu apoyo recurrente asegura ayuda continua.` 
-                    : `¡Gracias por tu generosa donación de $${amount}! Tu contribución ayudará directamente a proporcionar suministros esenciales.`;
-            }
-            
+            const msg = document.getElementById('donation-message');
+            msg.textContent = currentLang === 'en' 
+                ? `Thank you for your donation of $${amount}!` 
+                : `¡Gracias por tu donación de $${amount}!`;
+                
             successModal.classList.remove('hidden');
             successModal.classList.add('flex');
-            setTimeout(() => {
-                successModal.querySelector('div').classList.remove('scale-90');
-                successModal.querySelector('div').classList.add('scale-100');
-            }, 10);
+            setTimeout(() => successModal.querySelector('div').classList.remove('scale-90', 'scale-100'), 10);
         });
 
         function closeModal() {
             const modal = document.getElementById('success-modal');
-            modal.querySelector('div').classList.remove('scale-100');
             modal.querySelector('div').classList.add('scale-90');
-            setTimeout(() => {
-                modal.classList.add('hidden');
-                modal.classList.remove('flex');
-                customInput.value = '100';
-                donationBtns.forEach(btn => {
-                    btn.classList.remove('active');
-                    if(btn.dataset.amount === '100') btn.classList.add('active');
-                });
-            }, 300);
+            setTimeout(() => { modal.classList.add('hidden'); modal.classList.remove('flex'); }, 300);
         }
 
-        // Navbar scroll effect
+        // --- Scroll Logic ---
         window.addEventListener('scroll', () => {
-            const scrollTopBtn = document.getElementById('scroll-to-top');
-            
-            if (window.scrollY > 50) {
-                navbar.classList.add('shadow-md');
-            } else {
-                navbar.classList.remove('shadow-md');
-            }
-            
-            if (window.scrollY > 500) {
-                scrollTopBtn.classList.remove('translate-y-20', 'opacity-0');
-                scrollTopBtn.classList.add('translate-y-0', 'opacity-100');
-            } else {
-                scrollTopBtn.classList.remove('translate-y-0', 'opacity-100');
-                scrollTopBtn.classList.add('translate-y-20', 'opacity-0');
-            }
+            const nav = document.getElementById('navbar');
+            const btn = document.getElementById('scroll-to-top');
+            if (window.scrollY > 50) nav.classList.add('shadow-md'); else nav.classList.remove('shadow-md');
+            if (window.scrollY > 500) { btn.classList.remove('translate-y-20', 'opacity-0'); } 
+            else { btn.classList.add('translate-y-20', 'opacity-0'); }
         });
-
+        
         document.getElementById('scroll-to-top').addEventListener('click', () => {
             window.scrollTo({ top: 0, behavior: 'smooth' });
-        });
-
-        // Smooth scrolling for anchor links
-        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
-            anchor.addEventListener('click', function(e) {
-                e.preventDefault();
-                const targetId = this.getAttribute('href');
-                if(targetId === '#') return;
-                const targetElement = document.querySelector(targetId);
-                if(targetElement) {
-                    window.scrollTo({
-                        top: targetElement.offsetTop - 80,
-                        behavior: 'smooth'
-                    });
-                }
-            });
         });
     </script>
 </body>

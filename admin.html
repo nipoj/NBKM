@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NBK Admin - Live Editor</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        rose: { 50: '#fff1f2', 100: '#ffe4e6', 500: '#f43f5e', 600: '#e11d48', },
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Outfit', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=Outfit:wght@400;600;700;800&display=swap');
+        
+        body { font-family: 'Inter', sans-serif; }
+        h1, h2, h3, h4, .font-display { font-family: 'Outfit', sans-serif; }
+        
+        /* --- EDITOR SPECIFIC STYLES --- */
+        [contenteditable="true"] {
+            outline: 2px dashed rgba(225, 29, 72, 0.3);
+            outline-offset: 4px;
+            border-radius: 4px;
+            cursor: text;
+            transition: all 0.2s;
+        }
+        [contenteditable="true"]:focus {
+            outline: 2px solid #e11d48;
+            background: rgba(255, 255, 255, 0.5);
+        }
+        
+        /* Image Editor Overlay */
+        .editable-img-wrapper {
+            position: relative;
+            cursor: pointer;
+        }
+        .editable-img-wrapper::after {
+            content: '\f093  Upload New';
+            font-family: "Font Awesome 6 Free";
+            font-weight: 900;
+            position: absolute;
+            inset: 0;
+            background: rgba(0,0,0,0.6);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transition: opacity 0.2s;
+            border-radius: inherit;
+            font-size: 1.2rem;
+        }
+        .editable-img-wrapper:hover::after {
+            opacity: 1;
+        }
+
+        /* Fixed Admin Toolbar */
+        .admin-toolbar {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #0f172a;
+            padding: 12px 24px;
+            border-radius: 50px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            z-index: 9999;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        
+        .hero-bg { background: radial-gradient(circle at top right, #475569, #0f172a); }
+        .bg-cover-image { background-size: cover; background-position: center; }
+        .text-gradient { background: linear-gradient(90deg, #fb7185, #38bdf8); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 pb-32"> 
+    
+    <div class="admin-toolbar">
+        <div class="flex items-center space-x-3 border-r border-gray-700 pr-4">
+            <span class="text-xs text-slate-400 font-bold uppercase">Editing:</span>
+            <div class="flex bg-slate-800 rounded-full p-1">
+                <button onclick="setEditLanguage('en')" id="edit-en" class="px-3 py-1 rounded-full text-xs font-bold text-white bg-rose-600">English</button>
+                <button onclick="setEditLanguage('es')" id="edit-es" class="px-3 py-1 rounded-full text-xs font-bold text-slate-400 hover:text-white">Español</button>
+            </div>
+        </div>
+        
+        <div class="text-slate-300 text-sm hidden md:block" id="status-msg">
+            Click text to edit • Click images to upload
+        </div>
+
+        <button onclick="saveAllChanges()" id="save-btn" class="bg-emerald-500 hover:bg-emerald-600 text-white px-6 py-2 rounded-full font-bold text-sm transition flex items-center shadow-lg shadow-emerald-500/20">
+            <i class="fas fa-save mr-2"></i> Save Changes
+        </button>
+        
+        <button onclick="logout()" class="text-slate-400 hover:text-red-400 px-2">
+            <i class="fas fa-sign-out-alt"></i>
+        </button>
+    </div>
+
+    <input type="file" id="global-file-input" class="hidden" accept="image/*">
+
+    <nav class="fixed w-full z-40 bg-white/90 backdrop-blur-md shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-20 items-center">
+                <div class="flex items-center space-x-2">
+                    <div class="w-10 h-10 bg-gradient-to-br from-rose-500 to-pink-600 rounded-full flex items-center justify-center">
+                        <i class="fas fa-baby text-white text-xl"></i>
+                    </div>
+                    <span class="text-xl font-display font-bold text-rose-600 tracking-tight" contenteditable="true" data-key="nav_brand">NBK Ministry</span>
+                </div>
+                
+                <div class="hidden md:flex items-center space-x-8">
+                    <span class="text-slate-600 font-medium cursor-text" contenteditable="true" data-key="nav_about">About Us</span>
+                    <span class="text-slate-600 font-medium cursor-text" contenteditable="true" data-key="nav_who">Who We Are</span>
+                    <span class="text-slate-600 font-medium cursor-text" contenteditable="true" data-key="nav_impact">Our Impact</span>
+                    <span class="text-slate-600 font-medium cursor-text" contenteditable="true" data-key="nav_help">How to Help</span>
+                    <span class="bg-gradient-to-r from-rose-500 to-pink-600 text-white px-6 py-2.5 rounded-full font-semibold cursor-text" contenteditable="true" data-key="nav_donate">Donate Now</span>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <header class="relative min-h-screen flex items-center justify-center hero-bg pt-20 overflow-hidden">
+        <div class="max-w-4xl mx-auto px-4 text-center relative z-10 flex flex-col items-center">
+            <span class="inline-block px-4 py-1.5 bg-white/10 backdrop-blur-md border border-white/20 rounded-full text-rose-200 text-sm font-semibold mb-8">
+                <i class="fas fa-heart mr-2 text-rose-400"></i> 
+                <span contenteditable="true" data-key="hero_tag">Every baby deserves a soft start</span>
+            </span>
+            
+            <h1 class="text-5xl md:text-7xl font-display font-bold leading-tight mb-8 text-white drop-shadow-sm">
+                <span contenteditable="true" data-key="hero_title_1">Supporting</span> 
+                <span class="text-gradient">Little Lives</span> <br class="hidden md:block" />
+                <span contenteditable="true" data-key="hero_title_2">with Great Love.</span>
+            </h1>
+            
+            <p class="text-xl text-slate-100 mb-12 leading-relaxed max-w-2xl mx-auto drop-shadow-sm opacity-90" contenteditable="true" data-key="hero_desc">
+                We provide essential food, hygiene products, and emotional support to parents who lack the resources to care for their newborns.
+            </p>
+        </div>
+    </header>
+
+    <section class="py-24 bg-slate-50 relative">
+        <div class="max-w-7xl mx-auto px-4 relative z-10">
+            <div class="text-center mb-16">
+                <h2 class="text-4xl md:text-5xl font-display font-bold mb-6 text-slate-800" contenteditable="true" data-key="about_title">Our Core Values</h2>
+                <div class="w-24 h-1.5 bg-gradient-to-r from-rose-400 to-pink-500 mx-auto rounded-full mb-6"></div>
+                <p class="text-slate-600 text-lg max-w-2xl mx-auto" contenteditable="true" data-key="about_subtitle">Guided by compassion, driven by purpose.</p>
+            </div>
+            
+            <div class="grid md:grid-cols-3 gap-8">
+                <div class="bg-white p-8 rounded-3xl shadow-sm border border-slate-100">
+                    <h3 class="text-2xl font-bold mb-4 text-slate-800" contenteditable="true" data-key="vision_title">Our Vision</h3>
+                    <p class="text-slate-600 leading-relaxed" contenteditable="true" data-key="vision_desc">A world where every newborn has access to basic necessities...</p>
+                </div>
+                <div class="bg-white p-8 rounded-3xl shadow-xl border-t-4 border-rose-500 relative z-10 md:-translate-y-4">
+                    <h3 class="text-2xl font-bold mb-4 text-slate-800" contenteditable="true" data-key="mission_title">Our Mission</h3>
+                    <p class="text-slate-600 leading-relaxed" contenteditable="true" data-key="mission_desc">To empower struggling families by providing critical resources...</p>
+                </div>
+                <div class="bg-white p-8 rounded-3xl shadow-sm border border-slate-100">
+                    <h3 class="text-2xl font-bold mb-4 text-slate-800" contenteditable="true" data-key="values_title">Our Values</h3>
+                    <p class="text-slate-600 leading-relaxed" contenteditable="true" data-key="values_desc">Compassion, integrity, and community drive everything we do.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="py-24 bg-white relative overflow-hidden">
+        <div class="max-w-7xl mx-auto px-4">
+            <div class="flex flex-col lg:flex-row items-center gap-16">
+                <div class="lg:w-1/2">
+                    <h2 class="text-4xl md:text-5xl font-display font-bold mb-6 text-slate-900" contenteditable="true" data-key="who_title">Who We Are</h2>
+                    <p class="text-slate-600 text-lg leading-relaxed mb-6" contenteditable="true" data-key="who_desc_1">NBK Ministry started as a small community initiative...</p>
+                </div>
+                
+                <div class="lg:w-1/2 w-full">
+                    <div class="relative bg-slate-50 rounded-[2.5rem] p-8 md:p-12 border border-slate-100 shadow-xl">
+                        <div class="flex flex-col md:flex-row items-center md:items-start gap-6 mb-6">
+                            <div class="w-24 h-24 rounded-full flex-shrink-0 border-4 border-white shadow-md bg-cover-image bg-gray-200 editable-img-wrapper" 
+                                 onclick="triggerImageUpload('founder_image')"
+                                 data-img-key="founder_image">
+                            </div>
+                            <div class="text-center md:text-left">
+                                <h3 class="text-2xl font-bold text-slate-900" contenteditable="true" data-key="founder_name">Emmanuel Montero</h3>
+                                <p class="text-rose-500 font-medium" contenteditable="true" data-key="founder_role">Founder & Executive Director</p>
+                            </div>
+                        </div>
+                        <blockquote class="text-slate-600 text-lg italic leading-relaxed" contenteditable="true" data-key="founder_quote">
+                            "I started this ministry because I believe that no parent should have to choose..."
+                        </blockquote>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="py-24 bg-slate-900 text-white relative">
+        <div class="max-w-7xl mx-auto px-4 relative z-10">
+            <div class="text-center mb-16">
+                <h2 class="text-4xl md:text-5xl font-display font-bold mb-4" contenteditable="true" data-key="impact_title">Transforming Lives</h2>
+                <p class="mt-6 text-slate-300 max-w-2xl mx-auto text-lg" contenteditable="true" data-key="impact_subtitle">Real stories, real support.</p>
+            </div>
+
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-6 mb-20">
+                <div class="text-center p-8 bg-white/5 rounded-3xl">
+                    <div class="text-4xl font-bold text-rose-400 mb-2" contenteditable="true" data-key="stat_num_diapers">1250</div>
+                    <div class="text-slate-300 font-medium" contenteditable="true" data-key="stat_diapers">Diaper Kits Delivered</div>
+                </div>
+                <div class="text-center p-8 bg-white/5 rounded-3xl">
+                    <div class="text-4xl font-bold text-rose-400 mb-2" contenteditable="true" data-key="stat_num_formula">890</div>
+                    <div class="text-slate-300 font-medium" contenteditable="true" data-key="stat_formula">Formula Packages</div>
+                </div>
+                <div class="text-center p-8 bg-white/5 rounded-3xl">
+                    <div class="text-4xl font-bold text-rose-400 mb-2" contenteditable="true" data-key="stat_num_clothes">2400</div>
+                    <div class="text-slate-300 font-medium" contenteditable="true" data-key="stat_clothes">Baby Clothes</div>
+                </div>
+                <div class="text-center p-8 bg-white/5 rounded-3xl">
+                    <div class="text-4xl font-bold text-rose-400 mb-2" contenteditable="true" data-key="stat_num_families">350</div>
+                    <div class="text-slate-300 font-medium" contenteditable="true" data-key="stat_families">Families Educated</div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                <div class="h-72 rounded-3xl overflow-hidden shadow-2xl bg-slate-700 bg-cover-image editable-img-wrapper" 
+                     onclick="triggerImageUpload('gallery_1')" data-img-key="gallery_1"></div>
+                
+                <div class="h-72 rounded-3xl overflow-hidden shadow-2xl lg:mt-12 bg-slate-700 bg-cover-image editable-img-wrapper" 
+                     onclick="triggerImageUpload('gallery_2')" data-img-key="gallery_2"></div>
+                
+                <div class="h-72 rounded-3xl overflow-hidden shadow-2xl bg-slate-700 bg-cover-image editable-img-wrapper" 
+                     onclick="triggerImageUpload('gallery_3')" data-img-key="gallery_3"></div>
+                
+                <div class="h-72 rounded-3xl overflow-hidden shadow-2xl lg:mt-12 bg-slate-700 bg-cover-image editable-img-wrapper" 
+                     onclick="triggerImageUpload('gallery_4')" data-img-key="gallery_4"></div>
+            </div>
+        </div>
+    </section>
+
+    <section class="py-24 bg-white relative">
+        <div class="max-w-7xl mx-auto px-4 relative z-10">
+            <div class="flex flex-col lg:flex-row items-center gap-20">
+                <div class="lg:w-1/2">
+                    <span class="inline-block px-4 py-1 bg-rose-50 text-rose-600 rounded-full text-sm font-semibold mb-6 border border-rose-100" contenteditable="true" data-key="help_tag">Get Involved</span>
+                    <h2 class="text-4xl md:text-5xl font-display font-bold mb-6 text-slate-900" contenteditable="true" data-key="help_title">How You Can Support Us</h2>
+                    <p class="text-slate-600 mb-10 text-lg leading-relaxed" contenteditable="true" data-key="help_desc">Whether it's your time, your voice, or your resources...</p>
+                </div>
+                
+                <div class="lg:w-1/2">
+                    <div class="relative rounded-[2.5rem] shadow-2xl overflow-hidden bg-slate-200 h-[500px] bg-cover-image editable-img-wrapper" 
+                         onclick="triggerImageUpload('volunteer_image')"
+                         data-img-key="volunteer_image">
+                        <div class="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/90 via-black/50 to-transparent p-10 text-white pointer-events-none">
+                            <h4 class="text-2xl font-bold mb-2" contenteditable="true" data-key="volunteer_card_title">Join Our Community</h4>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <script>
+        // --- Supabase Config ---
+        const SUPABASE_URL = 'https://ctjdmmqwadmqucpqzzyw.supabase.co';
+        const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImN0amRtbXF3YWRtcXVjcHF6enl3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3Njc2NDA5NTksImV4cCI6MjA4MzIxNjk1OX0.imadX179H-Ppu_srlhFErCFYLcXwiS9YyA0meXFwLrE';
+        // Renamed to supabaseClient to avoid conflict with the library namespace
+        const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+        // --- State ---
+        let contentData = {}; 
+        let currentEditLang = 'en';
+        let pendingChanges = {}; // Stores key: { value_en: ..., value_es: ... }
+
+        // --- Init ---
+        window.addEventListener('load', async () => {
+            const { data: { session } } = await supabaseClient.auth.getSession();
+            if (!session) window.location.href = 'auth.html';
+
+            await fetchContent();
+            setEditLanguage('en'); // Default to English
+        });
+
+        async function fetchContent() {
+            const { data, error } = await supabaseClient.from('site_content').select('*');
+            if (error) return console.error(error);
+            
+            data.forEach(item => { contentData[item.key] = item; });
+            refreshUI();
+        }
+
+        // --- Language Toggle Logic ---
+        function setEditLanguage(lang) {
+            currentEditLang = lang;
+            
+            // Toggle Button Styles
+            const btnEn = document.getElementById('edit-en');
+            const btnEs = document.getElementById('edit-es');
+            
+            if (lang === 'en') {
+                btnEn.className = 'px-4 py-1.5 rounded-full text-xs font-bold text-white bg-rose-600 shadow-md transition-all';
+                btnEs.className = 'px-4 py-1.5 rounded-full text-xs font-bold text-slate-400 hover:text-white hover:bg-slate-700 transition-all';
+            } else {
+                btnEn.className = 'px-4 py-1.5 rounded-full text-xs font-bold text-slate-400 hover:text-white hover:bg-slate-700 transition-all';
+                btnEs.className = 'px-4 py-1.5 rounded-full text-xs font-bold text-white bg-blue-600 shadow-md transition-all';
+            }
+
+            refreshUI();
+        }
+
+        function refreshUI() {
+            // 1. Update Text Fields
+            document.querySelectorAll('[data-key]').forEach(el => {
+                const key = el.getAttribute('data-key');
+                if (contentData[key]) {
+                    // Determine which value to show (Pending > DB > Fallback)
+                    let val;
+                    if (pendingChanges[key]) {
+                        val = currentEditLang === 'en' ? pendingChanges[key].value_en : pendingChanges[key].value_es;
+                    } else {
+                        val = currentEditLang === 'en' ? contentData[key].value_en : contentData[key].value_es;
+                    }
+
+                    // EMPTY STATE HANDLING: If value is missing, show placeholder so it's clickable
+                    if (!val || val.trim() === '') {
+                        el.innerText = `[Empty ${currentEditLang.toUpperCase()} - Click to Edit]`;
+                        el.classList.add('text-red-400', 'italic'); // Visual cue
+                    } else {
+                        el.innerText = val;
+                        el.classList.remove('text-red-400', 'italic');
+                    }
+                }
+            });
+
+            // 2. Update Images
+            document.querySelectorAll('[data-img-key]').forEach(el => {
+                const key = el.getAttribute('data-img-key');
+                if (contentData[key]) {
+                    // Use pending change if exists, otherwise DB. 
+                    // Fallback to English image if Spanish image is missing.
+                    let url;
+                    if (pendingChanges[key]) {
+                         url = (currentEditLang === 'en' ? pendingChanges[key].value_en : pendingChanges[key].value_es) 
+                               || pendingChanges[key].value_en;
+                    } else {
+                         url = (currentEditLang === 'en' ? contentData[key].value_en : contentData[key].value_es) 
+                               || contentData[key].value_en;
+                    }
+                    
+                    if(url) el.style.backgroundImage = `url('${url}')`;
+                }
+            });
+        }
+
+        // --- Editing Logic ---
+        document.body.addEventListener('input', (e) => {
+            if (e.target.isContentEditable) {
+                const key = e.target.getAttribute('data-key');
+                const newVal = e.target.innerText;
+                
+                // Initialize pending object if not exists
+                if (!pendingChanges[key]) pendingChanges[key] = { ...contentData[key] };
+                
+                // Update specific language slot
+                if (currentEditLang === 'en') pendingChanges[key].value_en = newVal;
+                else pendingChanges[key].value_es = newVal;
+                
+                // Remove the red warning style if they start typing
+                if (e.target.classList.contains('text-red-400')) {
+                    e.target.classList.remove('text-red-400', 'italic');
+                }
+                
+                updateSaveButton(true);
+            }
+        });
+
+        // --- Image Upload Logic ---
+        let currentUploadKey = null;
+
+        function triggerImageUpload(key) {
+            currentUploadKey = key;
+            document.getElementById('global-file-input').click();
+        }
+
+        document.getElementById('global-file-input').addEventListener('change', async (e) => {
+            if (!e.target.files[0] || !currentUploadKey) return;
+            
+            const file = e.target.files[0];
+            const btn = document.querySelector(`[data-img-key="${currentUploadKey}"]`);
+            
+            btn.style.opacity = '0.5'; // Loading state
+
+            try {
+                const fileName = `${currentUploadKey}_${Date.now()}`;
+                const { error: uploadError } = await supabaseClient.storage.from('site-assets').upload(fileName, file);
+                if (uploadError) throw uploadError;
+
+                const { data: { publicUrl } } = supabaseClient.storage.from('site-assets').getPublicUrl(fileName);
+
+                // Update Local State
+                if (!pendingChanges[currentUploadKey]) pendingChanges[currentUploadKey] = { ...contentData[currentUploadKey] };
+                
+                // When uploading an image, usually we want it to apply to both languages
+                // unless the user specifically wants different images per language.
+                // Here we set both to be safe, but you can change logic to only set currentEditLang.
+                pendingChanges[currentUploadKey].value_en = publicUrl;
+                pendingChanges[currentUploadKey].value_es = publicUrl; 
+
+                // Update UI
+                btn.style.backgroundImage = `url('${publicUrl}')`;
+                btn.style.opacity = '1';
+                
+                updateSaveButton(true);
+            } catch (err) {
+                console.error(err);
+                alert("Upload failed: " + err.message);
+                btn.style.opacity = '1';
+            }
+        });
+
+        // --- Saving ---
+        function updateSaveButton(hasChanges) {
+            const btn = document.getElementById('save-btn');
+            if (hasChanges) {
+                btn.classList.add('animate-pulse', 'bg-yellow-500');
+                btn.classList.remove('bg-emerald-500');
+                btn.innerHTML = '<i class="fas fa-save mr-2"></i> Save Changes (Unsaved)';
+            } else {
+                btn.classList.remove('animate-pulse', 'bg-yellow-500');
+                btn.classList.add('bg-emerald-500');
+                btn.innerHTML = '<i class="fas fa-check mr-2"></i> Changes Saved';
+            }
+        }
+
+        async function saveAllChanges() {
+            const btn = document.getElementById('save-btn');
+            const originalText = btn.innerHTML;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i> Saving...';
+            
+            const keysToUpdate = Object.keys(pendingChanges);
+            if (keysToUpdate.length === 0) {
+                updateSaveButton(false);
+                return;
+            }
+
+            for (const key of keysToUpdate) {
+                const updateData = {
+                    value_en: pendingChanges[key].value_en,
+                    value_es: pendingChanges[key].value_es
+                };
+                
+                const { error } = await supabaseClient.from('site_content').update(updateData).eq('key', key);
+                
+                if (!error) {
+                    // Update master data only if save successful
+                    contentData[key].value_en = updateData.value_en;
+                    contentData[key].value_es = updateData.value_es;
+                }
+            }
+
+            pendingChanges = {}; // Clear queue
+            updateSaveButton(false);
+            
+            // Success Toast
+            const status = document.getElementById('status-msg');
+            const oldStatus = status.textContent;
+            status.innerHTML = '<span class="text-emerald-400"><i class="fas fa-check-circle"></i> Published!</span>';
+            setTimeout(() => { status.textContent = oldStatus; }, 3000);
+        }
+
+        async function logout() {
+            await supabaseClient.auth.signOut();
+            window.location.href = 'auth.html';
+        }
+    </script>
+</body>
+</html>
